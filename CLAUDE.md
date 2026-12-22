@@ -122,8 +122,20 @@ Updated everywhere the brand name appeared: `schema.ts` (`name` + `description` 
 - **First visit:** the intro runs about 4.7 s before the headline and CTA are in place, unless skipped.
 - The homepage nav is now the solid ivory bar rather than transparent over the hero.
 
+### 2026-12-21: Homepage below the hero
+
+Rebuilt section by section from Spencer's picks in switchable mockups. New order: photo wall, Meet Madyson, What I photograph, "Let's tell your story" with the form, journal, footer.
+
+- **`MeetMadyson.astro`:** "Meet" and "Madyson" part around her portrait as the page scrolls. On computers it holds in place for about one extra screen. Reduced motion, no JavaScript and short windows get the finished layout. **Needs Mady's original portrait before launch:** the current file is faded with the old logo printed on it.
+- **`Categories.astro`:** four large names with starting prices and one photo at a time (pointer or keyboard focus; scroll on phones). Prices are repeated from `/services/`, so change both together. The Elopements photo is an engaged couple, standing in until there is a real one.
+- **`InquiryForm.astro`:** one form for the homepage (`open`) and `/contact/`, same Formspree endpoint.
+- **Testimonials are off the homepage** until real quotes exist. The "pending" boxes are still on About, Services and Contact.
+- **Journal** is a list of titles and descriptions, with no placeholder images. The footer lost its small all-caps headings on every page.
+- **Speed (local Lighthouse mobile, 3 runs):** LCP 1.9 s each time, page weight 708 KiB.
+- Not yet tried on a real phone. No live form submission was sent from the homepage.
+
 **Not yet confirmed/verified**:
-- Whether the sub-2.5s mobile LCP target has been measured against a real Lighthouse/PageSpeed run.
+- Mobile LCP on the live site. Local Lighthouse is 1.9 s; production has not been measured.
 - Whether `LocalBusiness`/`Photographer` JSON-LD schema (`src/lib/schema.ts`) validates against real schema-testing tools, and whether `aggregateRating` is still correctly stubbed rather than fabricated.
 - Real photography — most portfolio/hero/tier slots are still explicitly-labeled placeholders. Full shot list with dimensions/content briefs lives in `IMAGE-SHOTLIST.md`.
 - Real testimonials — every `Testimonial` instance still renders an explicit "pending" placeholder; no real client quotes exist yet.

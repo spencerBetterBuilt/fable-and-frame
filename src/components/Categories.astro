@@ -1,0 +1,309 @@
+---
+// Homepage: the four kinds of work as large names with starting prices, and one photo at a time.
+// The photo follows the pointer or keyboard focus; on phones it stays put and follows the scroll.
+import { Picture } from 'astro:assets';
+import weddings from '../assets/photos/getaway-car-wedding.jpg';
+import elopements from '../assets/photos/engagement-ring-reveal.webp';
+import portraits from '../assets/photos/airplane-cockpit-portrait.webp';
+import family from '../assets/photos/candid-family-van.webp';
+
+// Prices match /services/. Change both together.
+const categories = [
+  {
+    id: 'weddings',
+    name: 'Weddings',
+    price: 'Starting at $3,000',
+    summary: 'Full-day coverage, from getting-ready light through the last dance.',
+    image: weddings,
+    alt: "Bride's arm waving from a vintage car as it leaves a barn wedding venue near Montgomery, TX",
+    position: '50% 62%',
+  },
+  {
+    // The photo is an engaged couple, standing in until there is a real elopement photo.
+    id: 'elopements',
+    name: 'Elopements',
+    price: 'Starting at $400',
+    summary: 'A few unhurried hours built around the two of you and the landscape you choose.',
+    image: elopements,
+    alt: 'Newly engaged couple smiling together outdoors, her ring visible as she leans over his shoulder',
+    position: '50% 50%',
+  },
+  {
+    id: 'portraits',
+    name: 'Portraits',
+    price: 'Starting at $275',
+    summary: 'For couples, milestones, or solo portraits that still feel like you.',
+    image: portraits,
+    alt: 'Black-and-white portrait of a man in sunglasses leaning out of a vintage airplane cockpit',
+    position: '50% 42%',
+  },
+  {
+    id: 'family',
+    name: 'Family',
+    price: 'Starting at $350',
+    summary: 'Real family texture, including the kids who won’t cooperate.',
+    image: family,
+    alt: 'Family of five laughing together in the open door of a vintage van',
+    position: '50% 50%',
+  },
+];
+---
+
+<section class="section work" data-work>
+  <div class="work__grid">
+    <h2 class="work__heading">What I photograph</h2>
+    <ul class="work__list">
+      {categories.map((c, i) => (
+        <li>
+          <a href={`/portfolio/#${c.id}`} class:list={['work__row', { 'is-on': i === 0 }]} data-row data-summary={c.summary}>
+            <span class="work__name">{c.name}</span>
+            <span class="work__price">{c.price}</span>
+            <span class="visually-hidden">{c.summary}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="work__view">
+      <div class="work__photos">
+        {categories.map((c, i) => (
+          <div class:list={['work__photo', { 'is-on': i === 0 }]} style={`--at:${c.position}`} data-photo>
+            <Picture
+              src={c.image}
+              alt={c.alt}
+              formats={['avif', 'webp']}
+              widths={[480, 720, 960]}
+              sizes="(max-width: 800px) 100vw, 34vw"
+              loading="lazy"
+            />
+          </div>
+        ))}
+      </div>
+      <p class="work__summary" data-caption aria-hidden="true">{categories[0].summary}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .work__grid {
+    max-width: 1200px;
+    margin-inline: auto;
+    display: grid;
+    grid-template: 'heading view' auto 'list view' 1fr / 1fr 34vw;
+    column-gap: 72px;
+    align-items: start;
+  }
+
+  .work__heading {
+    grid-area: heading;
+    margin-bottom: 36px;
+  }
+
+  .work__list {
+    grid-area: list;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .work__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    padding: 14px 0;
+    border-top: 1px solid oklch(24% 0.01 85 / 0.22);
+    color: oklch(24% 0.01 85 / 0.66);
+    text-decoration: none;
+    transition: color 0.4s var(--ease-out-quart);
+  }
+
+  .work__name {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6.4vw, 6.25rem);
+    line-height: 1.05;
+    transition: transform 0.6s var(--ease-out-quart);
+  }
+
+  .work__price {
+    white-space: nowrap;
+  }
+
+  .work__row.is-on {
+    color: var(--color-ink);
+  }
+
+  .work__view {
+    grid-area: view;
+  }
+
+  .work__photos {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    max-height: calc(100vh - 190px);
+    width: 100%;
+    overflow: hidden;
+    background: var(--color-ivory-deep);
+  }
+
+  .work__photo {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(100% 0 0 0);
+  }
+
+  /* The outgoing photo stays underneath while the new one wipes over it. */
+  .work__photo.was-on {
+    clip-path: inset(0);
+    z-index: 1;
+  }
+
+  .work__photo.is-on {
+    clip-path: inset(0);
+    z-index: 2;
+    transition: clip-path 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .work__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--at);
+  }
+
+  .work__photo :global(picture) {
+    height: 100%;
+  }
+
+  .work__summary {
+    margin-top: 18px;
+    min-height: 3.3em;
+    max-width: 44ch;
+  }
+
+  @media (min-width: 801px) {
+    .work__row.is-on .work__name {
+      transform: translateX(14px);
+    }
+  }
+
+  @media (max-width: 800px) {
+    .work__grid {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .work__heading {
+      margin-bottom: 20px;
+    }
+
+    .work__view {
+      order: 1;
+    }
+
+    .work__list {
+      order: 2;
+    }
+
+    .work__photos {
+      aspect-ratio: auto;
+      height: 42vh;
+      max-height: none;
+    }
+
+    .work__summary {
+      margin: 12px 0;
+      font-size: 0.95rem;
+    }
+
+    .work__row {
+      align-items: center;
+      gap: 10px;
+    }
+
+    .work__name {
+      font-size: 13vw;
+    }
+
+    .work__price {
+      font-size: 0.9rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .work__name {
+      font-size: 11vw;
+    }
+  }
+
+  @media (max-width: 800px) and (scripting: enabled) {
+    .work__view {
+      position: sticky;
+      top: 60px;
+      z-index: 3;
+      padding-top: 8px;
+      background: var(--color-ivory);
+    }
+
+    .work__list {
+      padding-bottom: 12vh;
+    }
+
+    .work__row {
+      min-height: 19vh;
+    }
+  }
+</style>
+
+<script>
+  const work = document.querySelector<HTMLElement>('[data-work]');
+  if (work) {
+    const rows = [...work.querySelectorAll<HTMLElement>('[data-row]')];
+    const photos = [...work.querySelectorAll<HTMLElement>('[data-photo]')];
+    const caption = work.querySelector<HTMLElement>('[data-caption]')!;
+    const phone = window.matchMedia('(max-width: 800px)');
+    let on = 0;
+    let visible = false;
+    let queued = false;
+
+    const show = (i: number) => {
+      if (i === on) return;
+      photos.forEach((photo, n) => {
+        photo.classList.toggle('was-on', n === on);
+        photo.classList.toggle('is-on', n === i);
+      });
+      rows.forEach((row, n) => row.classList.toggle('is-on', n === i));
+      caption.textContent = rows[i].dataset.summary!;
+      on = i;
+    };
+
+    rows.forEach((row, i) => {
+      row.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') show(i);
+      });
+      row.addEventListener('focus', () => show(i));
+    });
+
+    // Phones: whichever name is nearest the reading line, below the photo, is the current one.
+    const follow = () => {
+      queued = false;
+      if (!phone.matches) return;
+      const line = window.innerHeight * 0.74;
+      const distance = rows.map((row) => {
+        const box = row.getBoundingClientRect();
+        return Math.abs(box.top + box.height / 2 - line);
+      });
+      show(distance.indexOf(Math.min(...distance)));
+    };
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(work);
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!visible || queued) return;
+        queued = true;
+        requestAnimationFrame(follow);
+      },
+      { passive: true }
+    );
+  }
+</script>

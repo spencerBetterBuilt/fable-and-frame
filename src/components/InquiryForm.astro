@@ -1,0 +1,180 @@
+---
+// The inquiry form, shared by /contact/ (boxed) and the homepage (`open`: two columns, no box).
+//
+// Formspree Project form, managed via formspree.json + the Formspree CLI (see git history). The
+// "tags" hidden field pre-wires Mailchimp tagging into the existing "Main Contact Form" segment,
+// inert until the Mailchimp plan upgrade lands.
+interface Props {
+  open?: boolean;
+}
+
+const { open = false } = Astro.props;
+const labelClass = open ? undefined : 'label';
+---
+
+<form class:list={['form', { 'form--open': open }]} action="https://formspree.io/p/3043678165512748159/f/contact" method="POST">
+  <input type="hidden" name="tags" value="Main Contact Form" />
+  <div class="form__row">
+    <label for="name" class={labelClass}>Name</label>
+    <input id="name" name="name" type="text" required autocomplete="name" />
+  </div>
+
+  <div class="form__row">
+    <label for="email" class={labelClass}>Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email" />
+  </div>
+
+  <div class="form__row">
+    <label for="event_type" class={labelClass}>Event type</label>
+    <select id="event_type" name="event_type" required>
+      <option value="">Select one</option>
+      <option value="Wedding">Wedding</option>
+      <option value="Elopement">Elopement</option>
+      <option value="Portrait">Portrait</option>
+      <option value="Family">Family</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+
+  <div class="form__row">
+    <label for="event_date" class={labelClass}>Date <span class="form__optional">(optional)</span></label>
+    <input id="event_date" name="event_date" type="date" />
+  </div>
+
+  <button type="submit" class="cta cta--on-dark form__submit">Let's tell your story</button>
+</form>
+
+<style>
+  .cta {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 18px 40px;
+    border: 1px solid var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-ivory);
+    cursor: pointer;
+    transition: background-color 0.25s var(--ease-out-quart);
+  }
+
+  .cta:hover {
+    background: var(--color-cinematic-dark);
+  }
+
+  .cta--on-dark {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    border-color: var(--color-ivory);
+  }
+
+  .cta--on-dark:hover {
+    background: var(--color-ivory-deep);
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    background: var(--color-cinematic-dark-deep);
+    padding: var(--space-lg);
+  }
+
+  .form__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .form__row label {
+    color: var(--color-ivory-on-dark);
+    opacity: 0.7;
+  }
+
+  .form__optional {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .form input,
+  .form select {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    border: 1px solid var(--color-sage-deep);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+  }
+
+  .form input:focus-visible,
+  .form select:focus-visible {
+    border-color: var(--color-dusty-blue-deep);
+  }
+
+  .form__submit {
+    margin-top: var(--space-sm);
+    align-self: flex-start;
+  }
+
+  .form--open {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 0;
+    background: none;
+  }
+
+  .form--open .form__row {
+    gap: 6px;
+  }
+
+  .form--open .form__row label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    opacity: 1;
+  }
+
+  .form--open input,
+  .form--open select {
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    padding-block: 0;
+    background: oklch(20% 0.012 250);
+    color: var(--color-ivory-on-dark);
+    border-color: oklch(62% 0.02 240);
+    color-scheme: dark;
+  }
+
+  .form--open input:focus-visible,
+  .form--open select:focus-visible,
+  .form--open .form__submit:focus-visible {
+    border-color: var(--color-dusty-blue);
+    outline-color: var(--color-dusty-blue);
+  }
+
+  .form--open .form__submit {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 0;
+  }
+
+  @media (max-width: 800px) {
+    .form--open {
+      gap: 18px;
+    }
+
+    .form--open .form__row:nth-of-type(-n + 2) {
+      grid-column: 1 / -1;
+    }
+
+    .form--open .form__row select,
+    .form--open .form__row input {
+      padding-inline: 12px;
+    }
+  }
+</style>
