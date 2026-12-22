@@ -126,7 +126,7 @@ Updated everywhere the brand name appeared: `schema.ts` (`name` + `description` 
 
 Rebuilt section by section from Spencer's picks in switchable mockups. New order: photo wall, Meet Madyson, What I photograph, "Let's tell your story" with the form, journal, footer.
 
-- **`MeetMadyson.astro`:** "Meet" and "Madyson" part around her portrait as the page scrolls. On computers it holds in place for about one extra screen. Reduced motion, no JavaScript and short windows get the finished layout. **Needs Mady's original portrait before launch:** the current file is faded with the old logo printed on it.
+- **`MeetMadyson.astro`:** launched without a photo at Spencer's request: her name set large beside a short note. The approved version, where "Meet" and "Madyson" part around her portrait on scroll, is in commit `50ddb9e` and goes back in once Mady sends her original portrait (the current file is faded with the old logo printed on it).
 - **`Categories.astro`:** four large names with starting prices and one photo at a time (pointer or keyboard focus; scroll on phones). Prices are repeated from `/services/`, so change both together. The Elopements photo is an engaged couple, standing in until there is a real one.
 - **`InquiryForm.astro`:** one form for the homepage (`open`) and `/contact/`, same Formspree endpoint.
 - **Testimonials are off the homepage** until real quotes exist. They came off the other pages too, see the next entry.
@@ -142,6 +142,7 @@ The visible "Real client testimonial — pending" boxes are gone from About, Ser
 - Mobile LCP on the live site. Local Lighthouse is 1.9 s; production has not been measured.
 - Whether `LocalBusiness`/`Photographer` JSON-LD schema (`src/lib/schema.ts`) validates against real schema-testing tools, and whether `aggregateRating` is still correctly stubbed rather than fabricated.
 - Real photography — most portfolio/hero/tier slots are still explicitly-labeled placeholders. Full shot list with dimensions/content briefs lives in `IMAGE-SHOTLIST.md`.
+- Mady's original portrait, to restore the approved Meet Madyson section. About still uses the faded file.
 - Real testimonials — no real client quotes exist yet, so no page shows any. Need them from Mady.
 - Pixieset client-portal username/toggle (see above) — needed before `/client-login/` can link anywhere real.
 - Mailchimp — deliberately deferred by Spencer; plan upgrade needed before the existing hidden `tags` field does anything.
