@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import InquiryForm from '../../components/InquiryForm.astro';
 import PageHero from '../../components/PageHero.astro';
-import Testimonial from '../../components/Testimonial.astro';
 
 const steps = [
   { title: 'You reach out', body: 'Send the form below with your date and event type.' },
@@ -51,9 +50,6 @@ const steps = [
       <div>
         <h2>Send an inquiry</h2>
         <p class="form-section__reply">We reply within 24 hours.</p>
-        <div class="form-section__proof">
-          <Testimonial onDark />
-        </div>
       </div>
 
       <InquiryForm />
@@ -129,6 +125,6 @@ const steps = [
 
   .form-section__reply {
     opacity: 0.8;
-    margin: var(--space-sm) 0 var(--space-md);
+    margin: var(--space-sm) 0 0;
   }
 </style>

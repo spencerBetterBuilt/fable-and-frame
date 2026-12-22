@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CTAButton from '../../components/CTAButton.astro';
 import PageHero from '../../components/PageHero.astro';
 import PlaceholderImage from '../../components/PlaceholderImage.astro';
-import Testimonial from '../../components/Testimonial.astro';
 
 const tiers = [
   {
@@ -64,7 +63,7 @@ const tiers = [
 
   <section class="section tiers">
     <div class="wrap">
-      {tiers.map((tier, i) => (
+      {tiers.map((tier) => (
         <div class="tier">
           <PlaceholderImage label={`${tier.name} photo`} aspect="4 / 5" class="tier__image" />
           <div class="tier__heading">
@@ -77,11 +76,6 @@ const tiers = [
               {tier.includes.map((item) => <li>{item}</li>)}
             </ul>
           </div>
-          {i === 0 && (
-            <div class="tier__proof">
-              <Testimonial />
-            </div>
-          )}
         </div>
       ))}
     </div>
@@ -144,11 +138,6 @@ const tiers = [
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
-  }
-
-  .tier__proof {
-    grid-column: 1 / -1;
-    margin-top: var(--space-sm);
   }
 
   .cta-mid__inner {
