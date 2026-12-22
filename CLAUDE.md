@@ -106,6 +106,12 @@ Updated everywhere the brand name appeared: `schema.ts` (`name` + `description` 
 
 **Not yet done:** Google Business Profile (once it exists) and any other external listings (directories, Pixieset, social bios) should match this exact spelling when set up — not yet audited since most don't exist yet.
 
+### 2026-12-21: Homepage intro
+
+`src/components/Intro.astro` covers the homepage hero with a roughly 3.7 s opening: the name comes into focus, the words part, photos shuffle through a frame, and the last one grows into the hero. Spencer set the pacing (slow words, fast shuffle). It plays once per visit, any click, scroll or key skips it, and it stays off under reduced motion or without JavaScript. The hero, headline and CTA are always in the page underneath.
+
+**Tradeoff to watch:** first-time visitors wait about 3.7 s to see the CTA unless they skip. Mobile LCP (local Lighthouse, 3 runs) went from 0.9 s to 2.3 s against the 2.5 s limit, because the browser now counts a shuffle photo. Re-measure before adding photos to the shuffle or making them larger. Not yet tried on a real phone.
+
 **Not yet confirmed/verified**:
 - Whether the sub-2.5s mobile LCP target has been measured against a real Lighthouse/PageSpeed run.
 - Whether `LocalBusiness`/`Photographer` JSON-LD schema (`src/lib/schema.ts`) validates against real schema-testing tools, and whether `aggregateRating` is still correctly stubbed rather than fabricated.

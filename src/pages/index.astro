@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CTAButton from '../components/CTAButton.astro';
+import Intro from '../components/Intro.astro';
 import PlaceholderImage from '../components/PlaceholderImage.astro';
 import Testimonial from '../components/Testimonial.astro';
 import heroImage from '../assets/photos/getaway-car-wedding.jpg';
@@ -20,6 +21,8 @@ const posts = (await getCollection('journal'))
   description="Madyson Call's wedding, elopement & portrait photography studio in Montgomery, TX — genuine, story-driven imagery serving The Woodlands, Conroe & Houston."
   transparentNav
 >
+  <Intro photos={[engagementImage, portraitImage, familyImage]} />
+
   <section class="hero">
     <Picture
       src={heroImage}
