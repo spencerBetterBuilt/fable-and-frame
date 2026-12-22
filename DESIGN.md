@@ -186,6 +186,8 @@ Flat by default. No `box-shadow` anywhere in the system — depth is conveyed th
 - Structure: full-bleed `<Picture>` (object-fit: cover) → bottom-anchored scrim gradient for text legibility → optional quiet grain layer → H1 + one line of supporting copy, max.
 - Where no real photograph exists yet for a given page, use the same full-bleed treatment with a Placeholder Image filling the frame — never fall back to a plain text-only header. Flag the missing photo; don't skip the hero shape.
 
+- **Homepage exception (2026-12-21):** the homepage hero is a moving photo wall (`PhotoWall.astro`), not a single photo. Mixed tile sizes on a 2:3 module with 5px ivory gaps, headline bottom-left over a dark fade, and the solid ivory nav above it. Interior pages keep the single-photo hero.
+
 ### Full-Bleed Image Section
 - Any section whose job is to show photography (a portfolio moment, a mid-page gallery break, a single decisive image) spans the full viewport width — `width: 100vw; margin-left: calc(50% - 50vw)` breakout from the content column — never boxed inside the 1200px `.wrap` container.
 - Caption or label text sitting on top of a full-bleed image follows the same scrim + Label-typography treatment as the hero, not a separate pattern.

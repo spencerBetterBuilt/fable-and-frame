@@ -1,29 +1,11 @@
 ---
-// Homepage opening: the name comes into focus, a frame opens between the words, photos
-// shuffle through it, and the last one grows into the real hero underneath.
+// Homepage opening: the name comes into focus, a frame opens between the words, photos shuffle
+// through it, and the last one deals out into the photo wall (PhotoWall.astro).
 //
-// The hero, headline and CTA are always in the page and paint normally; this is a cover on
-// top of them. It plays once per visit, any input skips it, and it never appears without
-// JavaScript, under reduced motion, or if its photos have not arrived in time.
-import type { ImageMetadata } from 'astro';
-import { getImage } from 'astro:assets';
-
-interface Props {
-  photos: ImageMetadata[];
-}
-
-const { photos } = Astro.props;
-
-// Sized to the 2:3 frame, which is far smaller on a phone. Wider photos get cropped to it,
-// so they need extra width to stay sharp.
-const sized = async (src: ImageMetadata, frameWidth: number) => {
-  const width = Math.round(frameWidth * Math.max(1, (src.width / src.height) * 1.5));
-  const image = await getImage({ src, width: Math.min(src.width, width), format: 'webp', quality: 65 });
-  return image.src;
-};
-const cards = await Promise.all(
-  photos.map(async (src) => ({ small: await sized(src, 340), large: await sized(src, 560) }))
-);
+// The hero, headline and CTA are always in the page and paint normally; this is a cover on top
+// of them. It borrows the wall's own images, so it downloads nothing extra. It plays once per
+// visit, any input skips it, and it never appears without JavaScript, under reduced motion, or
+// if its photos have not arrived in time.
 ---
 
 <script is:inline>
@@ -40,10 +22,7 @@ const cards = await Promise.all(
 </script>
 
 <div class="intro-cover" data-intro aria-hidden="true">
-  <div class="intro-cover__window" data-window><img alt="" data-final /></div>
-  <div class="intro-cover__frame" data-frame>
-    {cards.map((card) => <img alt="" data-small={card.small} data-large={card.large} />)}
-  </div>
+  <div class="intro-cover__frame" data-frame></div>
   <div class="intro-cover__word" data-word>Fable and</div>
   <div class="intro-cover__word" data-word>Frame</div>
 </div>
@@ -75,28 +54,13 @@ const cards = await Promise.all(
     }
   }
 
-  .intro-cover__window {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-  }
-
-  .intro-cover__window img {
-    position: absolute;
-    left: 0;
-    top: 0;
-    max-width: none;
-    object-fit: cover;
-    transform-origin: 0 0;
-  }
-
   .intro-cover__frame {
     position: absolute;
     overflow: hidden;
     opacity: 0;
   }
 
-  .intro-cover__frame img {
+  .intro-cover__frame :global(img) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -125,7 +89,7 @@ const cards = await Promise.all(
 <script>
   const root = document.documentElement;
   const cover = document.querySelector<HTMLElement>('[data-intro]');
-  const hero = document.querySelector<HTMLImageElement>('.hero__image, .hero img');
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
 
   // Milliseconds. The words are unhurried; the shuffle is quick.
   const T = {
@@ -135,24 +99,25 @@ const cards = await Promise.all(
     open: [1980, 2560],
     firstCut: 2720,
     cutEvery: 160,
-    grow: 450,
+    deal: 1000,
     fade: 220,
   };
   const IN_OUT = 'cubic-bezier(0.76, 0, 0.24, 1)';
   const FONT_WAIT = 1200;
   const LETTER_ORDER = [3, 8, 0, 6, 11, 1, 9, 4, 13, 2, 7, 12, 5, 10];
+  const SHUFFLE = ['ring', 'pilot', 'van', 'car']; // photo ids in PhotoWall; the last one leads the deal
 
   const remove = () => {
     root.classList.remove('intro-on');
     cover?.remove();
   };
 
-  function play(cover: HTMLElement, hero: HTMLImageElement) {
-    const view = cover.querySelector<HTMLElement>('[data-window]')!;
-    const final = cover.querySelector<HTMLImageElement>('[data-final]')!;
+  function play(cover: HTMLElement, hero: HTMLElement) {
     const frame = cover.querySelector<HTMLElement>('[data-frame]')!;
-    const cards = [...frame.querySelectorAll<HTMLImageElement>('img')];
     const words = [...cover.querySelectorAll<HTMLElement>('[data-word]')];
+    const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+    const fade = hero.querySelector<HTMLElement>('[data-hero-fade]')!;
+    const content = hero.querySelector<HTMLElement>('[data-hero-content]')!;
     const running: Animation[] = [];
     let done = false;
 
@@ -161,9 +126,10 @@ const cards = await Promise.all(
       frames: Keyframe[],
       from: number,
       to: number,
-      easing = 'linear'
+      easing = 'linear',
+      fill: FillMode = 'both'
     ) => {
-      const a = el.animate(frames, { delay: from, duration: to - from, easing, fill: 'both' });
+      const a = el.animate(frames, { delay: from, duration: to - from, easing, fill });
       running.push(a);
       return a;
     };
@@ -174,36 +140,42 @@ const cards = await Promise.all(
     const onResize = () => {
       if (window.innerWidth !== startWidth) finish();
     };
-    // Fades the cover away wherever it has got to; the finished hero is already underneath.
+    // Drops the cover wherever it has got to; the finished hero is already underneath.
     const finish = () => {
       if (done) return;
       done = true;
       inputs.forEach((type) => window.removeEventListener(type, finish));
       window.removeEventListener('resize', onResize);
       cover.style.pointerEvents = 'none';
-      cover
-        .animate([{ opacity: 1 }, { opacity: 0 }], { duration: T.fade, easing: 'ease-out', fill: 'forwards' })
-        .finished.finally(() => {
-          running.forEach((a) => a.cancel());
-          remove();
-        });
+      const coverShade = getComputedStyle(cover).backgroundColor;
+      const leaving = cover.animate(
+        [{ opacity: 1, backgroundColor: coverShade }, { opacity: 0, backgroundColor: coverShade }],
+        { duration: T.fade, easing: 'ease-out', fill: 'forwards' }
+      );
+      running.filter((a) => !cover.contains((a.effect as KeyframeEffect).target)).forEach((a) => a.cancel());
+      leaving.finished.finally(remove);
     };
     inputs.forEach((type) => window.addEventListener(type, finish, { passive: true }));
     window.addEventListener('resize', onResize);
 
-    // Match the cover to the real hero, and centre the frame in what is actually visible.
-    const W = hero.clientWidth;
-    const H = hero.clientHeight;
-    const visible = Math.min(window.innerHeight, H);
+    const W = root.clientWidth;
+    const H = window.innerHeight;
     const small = W < 700;
-    cover.style.height = `${H}px`;
+    const mid = H / 2;
 
-    const ratio = 1.5;
-    const fw = Math.min(small ? W * 0.44 : W * 0.2, (visible * 0.5) / ratio);
-    const fh = fw * ratio;
+    const fw = Math.min(small ? W * 0.44 : W * 0.2, (H * 0.5) / 1.5);
+    const fh = fw * 1.5;
     const x = (W - fw) / 2;
-    const y = (visible - fh) / 2;
+    const y = (H - fh) / 2;
     Object.assign(frame.style, { width: `${fw}px`, height: `${fh}px`, left: `${x}px`, top: `${y}px` });
+    const tiles = [...hero.querySelectorAll<HTMLElement>('[data-tile]')];
+    const cards = SHUFFLE.map((id) => {
+      const source = tiles.find((t) => t.dataset.photo === id && !('single' in t.dataset))!.querySelector('img')!;
+      const card = source.cloneNode() as HTMLImageElement;
+      card.alt = '';
+      frame.append(card);
+      return card;
+    });
 
     // 1. Letters come into focus in a scattered order.
     words.forEach((word) => {
@@ -213,10 +185,12 @@ const cards = await Promise.all(
       .flatMap((word) => [...word.children] as HTMLElement[])
       .forEach((letter, i) => {
         const start = LETTER_ORDER[i % LETTER_ORDER.length] * T.letterStep;
-        const blur = small ? 'none' : 'blur(10px)';
         animate(
           letter,
-          [{ opacity: 0, filter: blur }, { opacity: 1, filter: small ? 'none' : 'blur(0px)' }],
+          [
+            { opacity: 0, filter: small ? 'none' : 'blur(10px)' },
+            { opacity: 1, filter: small ? 'none' : 'blur(0px)' },
+          ],
           start,
           start + T.letterFade,
           'ease-out'
@@ -226,9 +200,7 @@ const cards = await Promise.all(
     // 2. The words part (sideways, or up and down on a phone) and the frame opens between them.
     const [aw, bw] = words.map((word) => word.offsetWidth);
     const h = words[0].offsetHeight;
-    const mid = visible / 2;
-    const gap = h * 0.24;
-    const line = aw + gap + bw;
+    const line = aw + h * 0.24 + bw;
     const pad = small ? 22 : Math.max(24, W * 0.025);
     const from = small
       ? [[-aw / 2, mid - h * 1.02], [-bw / 2, mid + h * 0.02]]
@@ -237,14 +209,12 @@ const cards = await Promise.all(
       ? [[-aw / 2, y - pad - h], [-bw / 2, y + fh + pad]]
       : [[-fw / 2 - pad - aw, mid - h / 2], [fw / 2 + pad, mid - h / 2]];
     const at = ([tx, ty]: number[]) => ({ transform: `translate(${tx}px, ${ty}px)` });
-    const swap = T.firstCut + T.cutEvery * (cards.length - 1);
-    const growFrom = swap + 90;
-    const growTo = growFrom + T.grow;
+    const deal = T.firstCut + T.cutEvery * (cards.length - 2) + 120;
 
     words.forEach((word, i) => {
       word.style.opacity = '1';
       animate(word, [at(from[i]), at(to[i])], T.part[0], T.part[1], IN_OUT);
-      animate(word, [{ opacity: 1 }, { opacity: 0 }], growFrom, growFrom + T.grow * 0.4);
+      animate(word, [{ opacity: 1 }, { opacity: 0 }], deal, deal + 180);
     });
     animate(
       frame,
@@ -254,42 +224,55 @@ const cards = await Promise.all(
       IN_OUT
     ).addEventListener('finish', () => {
       // A slow connection should not hold the page: skip ahead rather than shuffle blanks.
-      if (![...cards, hero].every((img) => img.complete && img.naturalWidth)) finish();
+      if (!cards.every((img) => img.complete && img.naturalWidth)) finish();
     });
 
-    // 3. Hard cuts through the photos, ending on the hero photo.
+    // 3. Hard cuts through the photos.
     cards.forEach((card, i) => {
       card.style.zIndex = String(cards.length - i);
       const cut = T.firstCut + T.cutEvery * i;
-      animate(card, [{ opacity: 1 }, { opacity: 0 }], cut, cut + 1);
+      if (i < cards.length - 1) animate(card, [{ opacity: 1 }, { opacity: 0 }], cut, cut + 1);
     });
 
-    // 4. The crop and the photo scale together, so the frame grows into the hero without sliding.
-    const iw = Math.max(W, H / ratio);
-    const ih = iw * ratio;
-    const s = fw / iw;
-    Object.assign(final.style, { width: `${iw}px`, height: `${ih}px` });
-    animate(view, [{ opacity: 0 }, { opacity: 1 }], swap - 1, swap);
+    // 4. The cover clears and the wall's own tiles deal out from the frame to their places.
+    //    Until then the hero underneath is untouched, so it still paints first.
+    animate(cover, [{ backgroundColor: getComputedStyle(cover).backgroundColor }, { backgroundColor: 'transparent' }], deal - 1, deal, 'linear', 'forwards');
+    animate(frame, [{ opacity: 1 }, { opacity: 0 }], deal, deal + 1, 'linear', 'forwards');
+    let end = deal;
+    tiles.forEach((tile, i) => {
+      const r = tile.getBoundingClientRect();
+      if (r.right < -40 || r.left > W + 40) return;
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const start = deal + (Math.hypot(cx - W / 2, cy - mid) / Math.hypot(W, H)) * 260;
+      const z = i === 0 ? 3 : 'single' in tile.dataset ? 1 : 2;
+      end = Math.max(end, start + T.deal);
+      animate(
+        tile,
+        [
+          { zIndex: z, transform: `translate(${W / 2 - cx}px, ${mid - cy}px) scale(${fw / r.width}, ${fh / r.height})` },
+          { zIndex: z, transform: 'none' },
+        ],
+        start,
+        start + T.deal,
+        IN_OUT
+      );
+    });
+    const reveal = deal + 700;
+    [nav, fade].forEach((el) => {
+      animate(el, [{ opacity: 1 }, { opacity: 0 }], deal - 1, deal, 'linear', 'forwards');
+      animate(el, [{ opacity: 0 }, { opacity: 1 }], reveal, reveal + 500, 'ease-out', 'forwards');
+    });
+    animate(content, [{ opacity: 1 }, { opacity: 0 }], deal - 1, deal, 'linear', 'forwards');
     animate(
-      view,
-      [
-        { clipPath: `inset(${y}px ${x}px ${H - y - fh}px)` },
-        { clipPath: 'inset(0px 0px 0px)' },
-      ],
-      growFrom,
-      growTo,
-      IN_OUT
+      content,
+      [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }],
+      reveal,
+      reveal + 560,
+      'cubic-bezier(0.25, 1, 0.5, 1)',
+      'forwards'
     );
-    animate(
-      final,
-      [
-        { transform: `translate(${x}px, ${y}px) scale(${s})` },
-        { transform: `translate(${(W - iw) / 2}px, ${(H - ih) / 2}px) scale(1)` },
-      ],
-      growFrom,
-      growTo,
-      IN_OUT
-    ).addEventListener('finish', finish);
+    animate(cover, [{ opacity: 1 }, { opacity: 1 }], 0, Math.max(end, reveal + 560)).addEventListener('finish', finish);
   }
 
   if (cover && hero && root.classList.contains('intro-on') && window.scrollY === 0) {
@@ -297,15 +280,6 @@ const cards = await Promise.all(
     try {
       sessionStorage.setItem('intro-seen', '1');
     } catch {}
-
-    const final = cover.querySelector<HTMLImageElement>('[data-final]')!;
-    const useHero = () => (final.src = hero.currentSrc || hero.src);
-    if (hero.complete) useHero();
-    else hero.addEventListener('load', useHero, { once: true });
-    cover.querySelectorAll<HTMLImageElement>('img[data-large]').forEach((img) => {
-      img.fetchPriority = 'low'; // the hero comes first
-      img.src = (window.innerWidth < 700 ? img.dataset.small : img.dataset.large)!;
-    });
 
     Promise.race([
       document.fonts.load('400 40px "Cormorant Garamond"', 'Fable and Frame'),

@@ -1,0 +1,523 @@
+---
+// Homepage hero: a wall of mixed-size photos that drifts, breathes and now and then trades one
+// photo for another, with the headline over a dark fade.
+//
+// To add photos: drop a 2:3 portrait in src/assets/photos/wall/, add it to `photos`, and list it
+// in `singles` or `features`. `shoot` keeps photos from one session from sitting side by side.
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import baby from '../assets/photos/wall/baby.jpg';
+import barn from '../assets/photos/wall/barn.jpg';
+import boy from '../assets/photos/wall/boy.jpg';
+import car from '../assets/photos/wall/car.jpg';
+import carWide from '../assets/photos/wall/car-wide.jpg';
+import hand from '../assets/photos/wall/hand.jpg';
+import pilot from '../assets/photos/wall/pilot.jpg';
+import ring from '../assets/photos/wall/ring.jpg';
+import shades from '../assets/photos/wall/shades.jpg';
+import van from '../assets/photos/wall/van.jpg';
+import vanWide from '../assets/photos/wall/van-wide.jpg';
+import wave from '../assets/photos/wall/wave.jpg';
+
+interface Photo {
+  src: ImageMetadata;
+  shoot: string;
+  alt: string;
+}
+interface Cell {
+  id: string;
+  col: number;
+  row: number;
+  cols: number;
+  rows: number;
+}
+
+const photos: Record<string, Photo> = {
+  car: { src: car, shoot: 'getaway', alt: 'A bride waves from a vintage white car leaving a rustic barn wedding venue at dusk near Montgomery, TX' },
+  carWide: { src: carWide, shoot: 'getaway', alt: 'Vintage white getaway car pulling away after a wedding' },
+  wave: { src: wave, shoot: 'getaway', alt: "A bride's arm waving from the car window" },
+  barn: { src: barn, shoot: 'getaway', alt: 'Weathered barn wedding venue at dusk' },
+  ring: { src: ring, shoot: 'engagement', alt: 'Newly engaged couple outdoors, her ring visible as she leans over his shoulder' },
+  hand: { src: hand, shoot: 'engagement', alt: 'Close view of an engagement ring as she smiles' },
+  pilot: { src: pilot, shoot: 'cockpit', alt: 'Black-and-white portrait of a man in sunglasses in a vintage airplane cockpit' },
+  shades: { src: shades, shoot: 'cockpit', alt: 'Black-and-white close portrait of a man in aviator sunglasses' },
+  van: { src: van, shoot: 'family', alt: 'Mother and daughters laughing in the open door of a vintage van' },
+  vanWide: { src: vanWide, shoot: 'family', alt: 'Family of five together in a vintage van during a candid family session' },
+  boy: { src: boy, shoot: 'family', alt: 'Smiling boy sitting in the doorway of a vintage van' },
+  baby: { src: baby, shoot: 'family', alt: 'Baby with a bow sitting in her mother’s lap' },
+};
+
+const COLS = 10;
+const ROWS = 4;
+const singles = ['wave', 'hand', 'shades', 'boy', 'ring', 'barn', 'pilot', 'baby', 'car', 'van'];
+const features: Cell[] = [
+  { id: 'car', col: 1, row: 0, cols: 2, rows: 2 },
+  { id: 'vanWide', col: 3, row: 0, cols: 2, rows: 1 },
+  { id: 'ring', col: 5, row: 1, cols: 2, rows: 2 },
+  { id: 'carWide', col: 7, row: 0, cols: 2, rows: 1 },
+  { id: 'pilot', col: 8, row: 2, cols: 2, rows: 2 },
+  { id: 'van', col: 3, row: 2, cols: 2, rows: 2 },
+];
+
+// Fill the gaps between features with the least-used photo whose neighbours are other shoots.
+const at = new Map<string, string>();
+const used: Record<string, number> = {};
+const cells: Cell[] = [];
+const key = (col: number, row: number) => `${(col + COLS) % COLS},${row}`;
+const place = (cell: Cell) => {
+  cells.push(cell);
+  used[cell.id] = (used[cell.id] ?? 0) + 1;
+  for (let c = 0; c < cell.cols; c++)
+    for (let r = 0; r < cell.rows; r++) at.set(key(cell.col + c, cell.row + r), cell.id);
+};
+features.forEach(place);
+for (let col = 0; col < COLS; col++) {
+  for (let row = 0; row < ROWS; row++) {
+    if (at.has(key(col, row))) continue;
+    const near = [key(col + 1, row), key(col - 1, row), key(col, row + 1), key(col, row - 1)]
+      .map((k) => at.get(k))
+      .filter((id): id is string => !!id)
+      .map((id) => photos[id].shoot);
+    const cost = (id: string) =>
+      near.filter((shoot) => shoot === photos[id].shoot).length * 10 + (used[id] ?? 0);
+    const id = [...singles].sort((a, b) => cost(a) - cost(b))[0];
+    place({ id, col, row, cols: 1, rows: 1 });
+  }
+}
+
+const described = new Set<string>();
+const tiles = await Promise.all(
+  cells.map(async (cell, i) => {
+    const photo = photos[cell.id];
+    const big = cell.cols > 1;
+    const image = await getImage({
+      src: photo.src,
+      format: 'webp',
+      quality: 62,
+      widths: big ? [480, 640, 960] : [240, 360, 540],
+      width: big ? 640 : 360,
+    });
+    // Repeats are decoration; only the first showing of a photo is described.
+    const alt = described.has(cell.id) ? '' : photo.alt;
+    described.add(cell.id);
+    return {
+      ...cell,
+      big,
+      alt,
+      shoot: photo.shoot,
+      src: image.src,
+      srcset: image.srcSet.attribute,
+      // Tiles are sized from the viewport height, so `sizes` is too.
+      sizes: big ? '(max-width: 700px) 38vh, 35vh' : '(max-width: 700px) 19vh, 17vh',
+      style: [
+        `--c:${cell.col};--r:${cell.row};--cs:${cell.cols};--rs:${cell.rows}`,
+        `--d:${9 + ((i * 7) % 8)}s;--o:-${(i * 5) % 13}s;--x:${(i % 3) - 1}%;--y:${i % 2 ? 1.5 : -1.5}%`,
+      ].join(';'),
+      live: big || i % 2 === 1,
+    };
+  })
+);
+---
+
+<section class="hero" data-hero>
+  <div class="wall" data-wall>
+    <div class="wall__strip" data-strip style={`--cols:${COLS}`}>
+      {tiles.map((tile, i) => (
+        <div
+          class:list={['tile', { 'tile--live': tile.live }]}
+          style={tile.style}
+          data-tile={i}
+          data-photo={tile.id}
+          data-shoot={tile.shoot}
+          data-single={tile.big ? undefined : ''}
+        >
+          <span class="tile__zoom">
+            <img
+              src={tile.src}
+              srcset={tile.srcset}
+              sizes={tile.sizes}
+              alt={tile.alt}
+              draggable="false"
+              decoding={i === 0 ? 'sync' : 'async'}
+              fetchpriority={i === 0 ? 'high' : 'low'}
+            />
+          </span>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="hero__fade" data-hero-fade aria-hidden="true"></div>
+  <div class="hero__content" data-hero-content>
+    <slot />
+    <button type="button" class="hero__pause" data-pause hidden>Pause photos</button>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --nav: 68px;
+    --gap: 5px;
+    --view: calc(100vh - var(--nav));
+    --row: calc(var(--view) / 3.8);
+    --cell: calc((var(--row) - var(--gap)) / 1.5);
+    --step: calc(var(--cell) + var(--gap));
+    position: relative;
+    margin-top: var(--nav);
+    height: var(--view);
+    min-height: 460px;
+    overflow: hidden;
+    background: var(--color-ivory);
+  }
+
+  @supports (height: 100svh) {
+    .hero {
+      --view: calc(100svh - var(--nav));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .hero {
+      --row: calc(var(--view) / 3.5);
+    }
+  }
+
+  .wall {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .wall[data-dragging] {
+    cursor: grabbing;
+  }
+
+  .wall__strip {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: calc(var(--cols) * var(--step));
+    height: 100%;
+    will-change: transform;
+  }
+
+  .tile {
+    position: absolute;
+    left: calc((var(--c) + var(--copy, 0) * var(--cols)) * var(--step));
+    top: calc(var(--r) * var(--row));
+    width: calc(var(--cs) * var(--step) - var(--gap));
+    height: calc(var(--rs) * var(--row) - var(--gap));
+    overflow: hidden;
+    background: var(--color-ivory-deep);
+  }
+
+  .tile__zoom {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.9s var(--ease-out-quart);
+  }
+
+  .tile :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .tile--live :global(img) {
+    animation: breathe var(--d) ease-in-out var(--o) infinite alternate;
+  }
+
+  .wall[data-still] .tile--live :global(img) {
+    animation-play-state: paused;
+  }
+
+  @keyframes breathe {
+    from {
+      transform: scale(1.02);
+    }
+    to {
+      transform: scale(1.13) translate(var(--x), var(--y));
+    }
+  }
+
+  @media (hover: hover) {
+    .tile:hover .tile__zoom {
+      transform: scale(1.05);
+    }
+  }
+
+  .hero__fade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      oklch(10% 0.01 250 / 0.84),
+      oklch(10% 0.01 250 / 0.6) 38%,
+      oklch(10% 0.01 250 / 0.06) 74%
+    );
+  }
+
+  .hero__content {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    isolation: isolate;
+    max-width: 640px;
+    padding: 0 var(--space-md) 40px;
+    pointer-events: none; /* the wall stays draggable around the text */
+    color: var(--color-ivory-on-dark);
+  }
+
+  /* A second fade sized by the text itself, so the headline stays readable when a white photo
+     drifts behind it, on any screen height, without darkening the rest of the wall. */
+  .hero__content::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -240px -280px 0 0;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 100% 100% at 0 100%,
+      oklch(10% 0.01 250 / 0.7) 62%,
+      oklch(10% 0.01 250 / 0.35) 82%,
+      oklch(10% 0.01 250 / 0) 100%
+    );
+  }
+
+  .hero__content :global(h1) {
+    color: var(--color-ivory-on-dark);
+    font-size: clamp(2.5rem, 4.6vw, 4.5rem);
+    text-wrap: balance;
+  }
+
+  .hero__content :global(.cta) {
+    margin-right: 24px;
+  }
+
+  .hero__content :global(a),
+  .hero__pause {
+    pointer-events: auto;
+  }
+
+  .hero__content :global(p) {
+    margin: 14px 0 24px;
+    max-width: 42ch;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .hero__pause {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 0.9rem/1.4 var(--font-body);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .hero__content :global(:focus-visible) {
+    outline-color: var(--color-ivory-on-dark);
+  }
+
+  @media (max-width: 700px) {
+    .hero__content {
+      right: 0;
+      padding: 0 var(--space-sm) 22px;
+    }
+
+    .hero__content :global(p) {
+      margin: 12px 0 18px;
+      font-size: 1rem;
+    }
+
+    .hero__content :global(.cta) {
+      margin-right: 20px;
+      padding-inline: 26px;
+    }
+  }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const wall = document.querySelector<HTMLElement>('[data-wall]');
+  const strip = document.querySelector<HTMLElement>('[data-strip]');
+  const pause = document.querySelector<HTMLButtonElement>('[data-pause]');
+
+  if (hero && wall && strip && pause) {
+    const DRIFT = -14; // pixels a second
+    const SWAP_EVERY = 1900;
+    const root = document.documentElement;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const originals = [...strip.querySelectorAll<HTMLElement>('[data-tile]')];
+    const tilesFor = (id: string) => strip.querySelectorAll<HTMLElement>(`[data-tile="${id}"]`);
+
+    let span = 0; // width of one full set of tiles
+    let x = 0;
+    let speed = 0;
+    let fling = 0;
+    let held = reduced.matches;
+    let dragging = false;
+    let hovering = false;
+    let onScreen = true;
+    let lastX = 0;
+    let last = 0;
+    let nextSwap = 0;
+    let frame = 0;
+    const busy = new Set<string>();
+
+    const move = (by: number) => {
+      x += by;
+      if (x <= -span) x += span;
+      if (x > 0) x -= span;
+      strip.style.transform = `translate3d(${x}px, 0, 0)`;
+    };
+
+    // Repeat the set until it always covers the screen while looping.
+    const fill = () => {
+      span = strip.offsetWidth;
+      const needed = Math.ceil(wall.clientWidth / span) + 1;
+      const have = strip.querySelectorAll('[data-tile="0"]').length;
+      for (let copy = have; copy < needed; copy++) {
+        originals.forEach((tile) => {
+          const clone = tile.cloneNode(true) as HTMLElement;
+          clone.style.setProperty('--copy', String(copy));
+          clone.setAttribute('aria-hidden', 'true');
+          strip.append(clone);
+        });
+      }
+      move(0);
+    };
+
+    // One visible frame gives way to a photo from a different shoot than its neighbours.
+    const swap = () => {
+      const view = wall.getBoundingClientRect();
+      const visible = originals.filter(
+        (tile) =>
+          'single' in tile.dataset &&
+          !busy.has(tile.dataset.tile!) &&
+          [...tilesFor(tile.dataset.tile!)].some((el) => {
+            const r = el.getBoundingClientRect();
+            return r.right > view.left && r.left < view.right && r.top < view.bottom;
+          })
+      );
+      const tile = visible[Math.floor(Math.random() * visible.length)];
+      if (!tile) return;
+
+      const box = tile.getBoundingClientRect();
+      const near = [...strip.querySelectorAll<HTMLElement>('[data-tile]')]
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return el !== tile && r.left < box.right + 9 && r.right > box.left - 9 && r.top < box.bottom + 9 && r.bottom > box.top - 9;
+        })
+        .map((el) => el.dataset.shoot);
+      const options = originals.filter(
+        (el) => 'single' in el.dataset && el.dataset.photo !== tile.dataset.photo && !near.includes(el.dataset.shoot)
+      );
+      const pick = options[Math.floor(Math.random() * options.length)];
+      if (!pick) return;
+
+      const id = tile.dataset.tile!;
+      const source = pick.querySelector('img')!;
+      const { photo, shoot } = pick.dataset;
+      busy.add(id);
+      Promise.all(
+        [...tilesFor(id)].map(async (el) => {
+          const zoom = el.querySelector<HTMLElement>('.tile__zoom')!;
+          const old = zoom.querySelector('img')!;
+          const next = source.cloneNode() as HTMLImageElement;
+          next.alt = '';
+          await next.decode();
+          el.dataset.photo = photo;
+          el.dataset.shoot = shoot;
+          zoom.append(next);
+          await next.animate(
+            [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+            { duration: 1100, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', fill: 'backwards' }
+          ).finished;
+          old.remove();
+        })
+      )
+        .catch(() => {})
+        .finally(() => busy.delete(id));
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 50);
+      last = now;
+      const opening = root.classList.contains('intro-on');
+      if (opening) nextSwap = now + 1500;
+      const target = held || opening || dragging ? 0 : DRIFT * (hovering ? 0.25 : 1);
+      speed += (target - speed) * Math.min(1, dt / 450);
+      if (!dragging) {
+        fling *= Math.pow(0.94, dt / 16);
+        if (Math.abs(fling) < 0.02) fling = 0;
+        const by = (speed * dt) / 1000 + fling;
+        if (Math.abs(by) > 0.001) move(by);
+      }
+      if (!held && !opening && now > nextSwap) {
+        swap();
+        nextSwap = now + SWAP_EVERY;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    // No work while the hero is scrolled away.
+    const run = () => {
+      cancelAnimationFrame(frame);
+      wall.toggleAttribute('data-still', held || !onScreen);
+      if (!onScreen) return;
+      last = performance.now();
+      nextSwap = last + 2500;
+      frame = requestAnimationFrame(tick);
+    };
+
+    const hold = (value: boolean) => {
+      held = value;
+      pause.textContent = value ? 'Play photos' : 'Pause photos';
+      run();
+    };
+
+    fill();
+    pause.hidden = false;
+    hold(held);
+    pause.addEventListener('click', () => hold(!held));
+    reduced.addEventListener('change', () => hold(reduced.matches));
+    window.addEventListener('resize', fill);
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === onScreen) return;
+      onScreen = entry.isIntersecting;
+      run();
+    }).observe(hero);
+
+    wall.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      fling = 0;
+      lastX = e.clientX;
+      wall.setPointerCapture(e.pointerId);
+      wall.toggleAttribute('data-dragging', true);
+    });
+    wall.addEventListener('pointermove', (e) => {
+      hovering = e.pointerType === 'mouse';
+      if (!dragging) return;
+      fling = e.clientX - lastX;
+      lastX = e.clientX;
+      move(fling);
+    });
+    for (const type of ['pointerup', 'pointercancel']) {
+      wall.addEventListener(type, () => {
+        dragging = false;
+        wall.removeAttribute('data-dragging');
+      });
+    }
+    wall.addEventListener('pointerleave', () => (hovering = false));
+  }
+</script>

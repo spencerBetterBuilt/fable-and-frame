@@ -112,6 +112,16 @@ Updated everywhere the brand name appeared: `schema.ts` (`name` + `description` 
 
 **Tradeoff to watch:** first-time visitors wait about 3.7 s to see the CTA unless they skip. Mobile LCP (local Lighthouse, 3 runs) went from 0.9 s to 2.3 s against the 2.5 s limit, because the browser now counts a shuffle photo. Re-measure before adding photos to the shuffle or making them larger. Not yet tried on a real phone.
 
+### 2026-12-21: Photo wall hero (replaces the single-photo homepage hero)
+
+`src/components/PhotoWall.astro` is now the homepage hero: mixed-size photos that drift sideways, zoom slowly inside their frames and occasionally trade places, with the headline and CTA over a dark fade (Spencer's pick from four text treatments). Visitors can drag it or pause it; it holds still under reduced motion and stops when scrolled away. The intro now deals its last photo out into the wall instead of growing into one hero photo, and reuses the wall's images, so it downloads nothing extra.
+
+- **Photos are temporary.** 12 tiles come from 4 of Mady's photos (`src/assets/photos/wall/`, including close crops). Adding more is a list edit at the top of `PhotoWall.astro`.
+- **Speed (local Lighthouse mobile, 3 runs):** LCP 1.9 to 2.0 s, replacing the 2.3 s noted in the intro entry above. Page weight 769 KiB.
+- **Contrast:** measured with every tile painted white; headline at least 3:1 and body at least 4.5:1 at five screen sizes. Short laptop screens (640px tall) are right at 3:1, so re-measure before lightening the fade.
+- **First visit:** the intro runs about 4.7 s before the headline and CTA are in place, unless skipped.
+- The homepage nav is now the solid ivory bar rather than transparent over the hero.
+
 **Not yet confirmed/verified**:
 - Whether the sub-2.5s mobile LCP target has been measured against a real Lighthouse/PageSpeed run.
 - Whether `LocalBusiness`/`Photographer` JSON-LD schema (`src/lib/schema.ts`) validates against real schema-testing tools, and whether `aggregateRating` is still correctly stubbed rather than fabricated.
