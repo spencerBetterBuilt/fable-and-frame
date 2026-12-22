@@ -192,6 +192,12 @@ Flat by default. No `box-shadow` anywhere in the system — depth is conveyed th
 - Any section whose job is to show photography (a portfolio moment, a mid-page gallery break, a single decisive image) spans the full viewport width — `width: 100vw; margin-left: calc(50% - 50vw)` breakout from the content column — never boxed inside the 1200px `.wrap` container.
 - Caption or label text sitting on top of a full-bleed image follows the same scrim + Label-typography treatment as the hero, not a separate pattern.
 
+### Homepage sections (2026-12-21)
+- **Meet Madyson:** for now, her name at Display size beside a short note, with no photo. Once her original portrait arrives: two Display words either side of a 4:5 portrait that grows with the scroll. The finished layout is the default; motion is added only where it is welcome.
+- **What I photograph:** Display-size names in a ruled list, price at the end of each row, one 4:5 photo that wipes to match the current name. Names not selected drop to 66% ink. This replaces the category bento on the homepage, because the hero is already a photo grid.
+- **Inquiry form on dark:** two columns, sentence-case labels, near-black fields with a light border. On phones, name and email take the full width.
+- No small all-caps line above headings, here or in the footer.
+
 ### Film Grain Layer (signature component)
 - A fixed, low-opacity (4–6%) noise texture overlay on Cinematic Dark sections and full-bleed hero imagery, applied via a single shared CSS layer (not per-image), GPU-cheap, and disabled entirely under `prefers-reduced-motion` or `prefers-reduced-data` if any animated-grain variant is ever used. Static grain (a repeating background texture) is always the safe default; do not animate it unless there's a specific reason and a measured performance budget for it.
 

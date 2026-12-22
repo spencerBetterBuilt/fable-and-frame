@@ -1,0 +1,56 @@
+---
+// Homepage: Madyson's name set large beside a short note.
+//
+// The approved design parts "Meet" and "Madyson" around her portrait as the page scrolls. It is
+// waiting on her original portrait, because the only file is faded with the old logo printed on
+// it. To bring it back: `git show 50ddb9e:src/components/MeetMadyson.astro`
+import CTAButton from './CTAButton.astro';
+---
+
+<section class="section">
+  <div class="wrap meet">
+    <h2>Meet Madyson</h2>
+    <div>
+      <p>
+        I shoot real, unscripted love stories, and have since 2017. No stiff, posed formals.
+      </p>
+      <CTAButton href="/about/" variant="ghost" label="Her story" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .meet {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: var(--space-lg);
+    align-items: end;
+  }
+
+  h2 {
+    font-size: clamp(3rem, 7.2vw, 7.5rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  p {
+    max-width: 34ch;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 800px) {
+    .meet {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    h2 {
+      font-size: 19vw;
+      line-height: 0.95;
+    }
+
+    p {
+      max-width: none;
+    }
+  }
+</style>

@@ -1,16 +1,12 @@
 ---
-import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Categories from '../components/Categories.astro';
 import CTAButton from '../components/CTAButton.astro';
+import InquiryForm from '../components/InquiryForm.astro';
 import Intro from '../components/Intro.astro';
+import MeetMadyson from '../components/MeetMadyson.astro';
 import PhotoWall from '../components/PhotoWall.astro';
-import PlaceholderImage from '../components/PlaceholderImage.astro';
-import Testimonial from '../components/Testimonial.astro';
-import heroImage from '../assets/photos/getaway-car-wedding.jpg';
-import engagementImage from '../assets/photos/engagement-ring-reveal.webp';
-import portraitImage from '../assets/photos/airplane-cockpit-portrait.webp';
-import familyImage from '../assets/photos/candid-family-van.webp';
 
 const posts = (await getCollection('journal'))
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
@@ -31,281 +27,123 @@ const posts = (await getCollection('journal'))
     <CTAButton href="/contact/" onDark />
   </PhotoWall>
 
-  <section class="section intro">
-    <div class="wrap intro__grid">
+  <MeetMadyson />
+
+  <Categories />
+
+  <!-- Real client quotes go here once Madyson has some to share. -->
+
+  <section class="section section--dark talk">
+    <div class="wrap talk__grid">
       <div>
-        <p class="label intro__eyebrow">Fable and Frame Studio</p>
-        <h2>Photographed like it actually happened — because it did.</h2>
+        <h2>Let’s tell your story.</h2>
+        <p>
+          Four quick things to start. I reply within 24 hours, and we work out the rest together.
+        </p>
       </div>
-      <p class="intro__body">
-        I'm Madyson Call, shooting real, unscripted love stories since 2017 — not stiff, posed
-        formals.
-      </p>
-      <CTAButton href="/about/" variant="ghost" label="Meet Madyson" />
+      <InquiryForm open />
     </div>
   </section>
 
-  <section class="section categories">
-    <div class="wrap categories__heading">
-      <p class="label categories__eyebrow">Explore the work</p>
-      <h2>Weddings, Engagements, Portraits &amp; Family</h2>
-    </div>
-
-    <div class="breakout">
-      <div class="category-grid">
-        <a href="/portfolio/#weddings" class="category-grid__item category-grid__item--large">
-          <Picture
-            src={heroImage}
-            alt="Bride's arm out the window of a vintage convertible leaving a Montgomery, TX wedding venue"
-            formats={['avif', 'webp']}
-            widths={[480, 960]}
-            sizes="(max-width: 800px) 100vw, 50vw"
-            loading="lazy"
-          />
-          <span class="label category-grid__label">Weddings</span>
-        </a>
-
-        <a href="/portfolio/" class="category-grid__item">
-          <Picture
-            src={engagementImage}
-            alt="Newly engaged couple smiling together outdoors, her engagement ring visible as she rests her hand near his head"
-            formats={['avif', 'webp']}
-            widths={[480, 960]}
-            sizes="(max-width: 800px) 100vw, 50vw"
-            loading="lazy"
-          />
-          <span class="label category-grid__label">Engagements</span>
-        </a>
-
-        <a href="/portfolio/#portraits" class="category-grid__item">
-          <Picture
-            src={portraitImage}
-            alt="Black-and-white editorial portrait of a man in sunglasses leaning out of a vintage airplane cockpit"
-            formats={['avif', 'webp']}
-            widths={[480, 960]}
-            sizes="(max-width: 800px) 100vw, 50vw"
-            loading="lazy"
-          />
-          <span class="label category-grid__label">Portraits</span>
-        </a>
-
-        <a href="/portfolio/#family" class="category-grid__item category-grid__item--wide">
-          <Picture
-            src={familyImage}
-            alt="Family of five laughing together in the open door of a vintage van during a candid family photography session"
-            formats={['avif', 'webp']}
-            widths={[480, 960]}
-            sizes="(max-width: 800px) 100vw, 50vw"
-            loading="lazy"
-          />
-          <span class="label category-grid__label">Family</span>
-        </a>
+  <section class="section journal">
+    <div class="wrap journal__grid">
+      <div>
+        <h2>Planning notes, from behind the camera</h2>
+        <a href="/journal/" class="journal__all">Read the journal</a>
       </div>
-    </div>
-  </section>
-
-  <section class="section--dark section cta-banner">
-    <div class="wrap cta-banner__inner">
-      <h2>Let's tell your story.</h2>
-      <p class="cta-banner__body">
-        Tell me about the two of you, your date, and where you're picturing it — I reply within 24
-        hours.
-      </p>
-      <CTAButton href="/contact/" onDark />
-    </div>
-  </section>
-
-  <section class="section proof">
-    <div class="wrap">
-      <p class="label proof__eyebrow">What clients say</p>
-      <h2>Trusted by couples across Montgomery &amp; Houston</h2>
-      <div class="proof__grid">
-        <Testimonial />
-        <Testimonial />
-      </div>
-    </div>
-  </section>
-
-  <section class="section journal-teaser">
-    <div class="wrap">
-      <p class="label journal-teaser__eyebrow">From the journal</p>
-      <h2>Planning notes, from behind the camera</h2>
-      <div class="journal-teaser__grid">
+      <ul class="journal__list">
         {posts.map((post) => (
-          <a href={`/journal/${post.slug}/`} class="journal-teaser__card">
-            <PlaceholderImage label={post.data.heroAlt} aspect="16 / 10" />
-            <h3>{post.data.title}</h3>
-          </a>
+          <li>
+            <a href={`/journal/${post.slug}/`} class="journal__post">
+              <h3>{post.data.title}</h3>
+              <p>{post.data.description}</p>
+            </a>
+          </li>
         ))}
-      </div>
-      <CTAButton href="/journal/" variant="ghost" label="Read the journal" />
+      </ul>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .intro__grid {
+  .talk__grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-lg);
-    align-items: start;
-  }
-
-  @media (max-width: 800px) {
-    .intro__grid {
-      grid-template-columns: 1fr;
-      gap: var(--space-md);
-    }
-  }
-
-  .intro__eyebrow {
-    color: var(--color-sage-deep);
-    margin-bottom: var(--space-xs);
-  }
-
-  .intro__body {
-    margin-bottom: var(--space-md);
-  }
-
-  .categories__eyebrow {
-    color: var(--color-dusty-blue-deep);
-    margin-bottom: var(--space-xs);
-  }
-
-  .categories h2 {
-    max-width: 32ch;
-  }
-
-  .categories__heading {
-    margin-bottom: var(--space-lg);
-  }
-
-  .category-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 300px;
-    gap: var(--space-sm);
-    padding-inline: var(--space-md);
-  }
-
-  @media (max-width: 640px) {
-    .category-grid {
-      padding-inline: var(--space-sm);
-    }
-  }
-
-  .category-grid__item {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    text-decoration: none;
-  }
-
-  .category-grid__item--large {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-
-  .category-grid__item--wide {
-    grid-column: span 2;
-  }
-
-  .category-grid__item :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.6s var(--ease-out-quart);
-  }
-
-  .category-grid__item:hover :global(img) {
-    transform: scale(1.03);
-  }
-
-  .category-grid__item :global(.placeholder) {
-    height: 100%;
-  }
-
-  .category-grid__label {
-    position: absolute;
-    left: var(--space-sm);
-    bottom: var(--space-sm);
-    color: var(--color-ivory);
-    background: oklch(10% 0.01 250 / 0.55);
-    padding: 6px 12px;
-  }
-
-  @media (max-width: 800px) {
-    .category-grid {
-      grid-template-columns: 1fr 1fr;
-      grid-auto-rows: 160px;
-    }
-
-    .category-grid__item--large {
-      grid-column: span 2;
-      grid-row: span 2;
-    }
-  }
-
-  .cta-banner__inner {
-    text-align: center;
-    display: flex;
-    flex-direction: column;
+    gap: 96px;
     align-items: center;
-    gap: var(--space-sm);
   }
 
-  .cta-banner__body {
+  .talk h2 {
+    margin-bottom: 28px;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 400;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .talk p {
     max-width: 46ch;
-    opacity: 0.85;
   }
 
-  .proof__eyebrow {
-    color: var(--color-sage-deep);
-    margin-bottom: var(--space-xs);
-  }
-
-  .proof h2 {
-    margin-bottom: var(--space-lg);
-  }
-
-  .proof__grid {
+  .journal__grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-md);
+    grid-template-columns: 1fr 2fr;
+    gap: var(--space-lg);
   }
 
-  @media (max-width: 800px) {
-    .proof__grid {
-      grid-template-columns: 1fr;
-    }
+  .journal__all {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 0;
+    text-underline-offset: 4px;
   }
 
-  .journal-teaser__eyebrow {
-    color: var(--color-dusty-blue-deep);
-    margin-bottom: var(--space-xs);
+  .journal__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid oklch(24% 0.01 85 / 0.25);
   }
 
-  .journal-teaser h2 {
-    margin-bottom: var(--space-lg);
-  }
-
-  .journal-teaser__grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-md);
-    margin-bottom: var(--space-lg);
-  }
-
-  @media (max-width: 800px) {
-    .journal-teaser__grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .journal-teaser__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
+  .journal__post {
+    display: block;
+    padding: 28px 0;
+    border-top: 1px solid oklch(24% 0.01 85 / 0.25);
     text-decoration: none;
+  }
+
+  .journal__post h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+    font-weight: 500;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .journal__post p {
+    margin-top: 10px;
+    max-width: 62ch;
+  }
+
+  .journal__post:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+
+  @media (max-width: 800px) {
+    .talk__grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+
+    .talk h2 {
+      margin-bottom: 16px;
+    }
+
+    .journal__grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
   }
 </style>
