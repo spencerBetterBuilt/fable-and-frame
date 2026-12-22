@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CTAButton from '../components/CTAButton.astro';
 import Intro from '../components/Intro.astro';
+import PhotoWall from '../components/PhotoWall.astro';
 import PlaceholderImage from '../components/PlaceholderImage.astro';
 import Testimonial from '../components/Testimonial.astro';
 import heroImage from '../assets/photos/getaway-car-wedding.jpg';
@@ -19,33 +20,16 @@ const posts = (await getCollection('journal'))
 <BaseLayout
   title="Wedding Photographer in Montgomery, TX | Fable and Frame Studio"
   description="Madyson Call's wedding, elopement & portrait photography studio in Montgomery, TX — genuine, story-driven imagery serving The Woodlands, Conroe & Houston."
-  transparentNav
 >
-  <Intro photos={[engagementImage, portraitImage, familyImage]} />
-
-  <section class="hero">
-    <Picture
-      src={heroImage}
-      alt="A bride waves out the window of a vintage white convertible as it pulls away from a rustic barn wedding venue at dusk near Montgomery, TX"
-      formats={['avif', 'webp']}
-      widths={[640, 1024, 1600, 2400]}
-      sizes="100vw"
-      loading="eager"
-      fetchpriority="high"
-      class="hero__image"
-    />
-    <div class="hero__scrim" aria-hidden="true"></div>
-    <div class="hero__grain" aria-hidden="true"></div>
-
-    <div class="hero__content wrap">
-      <h1>Wedding Photographer in Montgomery, TX</h1>
-      <p class="hero__body">
-        Genuine, unposed love stories — photographed across Montgomery, The Woodlands, Conroe, and
-        greater Houston.
-      </p>
-      <CTAButton href="/contact/" onDark />
-    </div>
-  </section>
+  <Intro />
+  <PhotoWall>
+    <h1>Wedding Photographer in Montgomery, TX</h1>
+    <p>
+      Genuine, unposed love stories — photographed across Montgomery, The Woodlands, Conroe, and
+      greater Houston.
+    </p>
+    <CTAButton href="/contact/" onDark />
+  </PhotoWall>
 
   <section class="section intro">
     <div class="wrap intro__grid">
@@ -160,62 +144,6 @@ const posts = (await getCollection('journal'))
 </BaseLayout>
 
 <style>
-  .hero {
-    position: relative;
-    min-height: 100vh;
-    display: flex;
-    align-items: flex-end;
-    overflow: hidden;
-  }
-
-  .hero__image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 0;
-  }
-
-  .hero__scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(
-      to top,
-      oklch(10% 0.01 250 / 0.85) 0%,
-      oklch(10% 0.01 250 / 0.35) 45%,
-      oklch(10% 0.01 250 / 0.05) 75%
-    );
-  }
-
-  .hero__grain {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    opacity: 0.05;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  .hero__content {
-    position: relative;
-    z-index: 3;
-    padding: var(--space-xl) var(--space-md) var(--space-lg);
-    color: var(--color-ivory-on-dark);
-  }
-
-  .hero__content h1 {
-    color: var(--color-ivory-on-dark);
-    max-width: 18ch;
-  }
-
-  .hero__body {
-    margin: var(--space-sm) 0 var(--space-md);
-    max-width: 42ch;
-    font-size: 1.125rem;
-  }
-
   .intro__grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
