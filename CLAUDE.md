@@ -67,7 +67,7 @@ The three location pages are **intentionally reserved, not built out** — each 
 - Primary CTA ("Let's tell your story") at hero, mid-page, and footer minimum.
 - Contact form stays short for first touch (name, email, event type, date optional) — deeper qualification happens in a follow-up, never on the first form.
 - `/services/` pricing always paired with value framing, never a bare number.
-- Testimonials/social proof near decision points throughout (homepage, services, contact), not siloed in one section.
+- Testimonials/social proof near decision points throughout (homepage, services, contact), not siloed in one section. On hold until real quotes exist: leave the space out rather than showing a "pending" box (2026-12-21).
 - Portfolio sections build toward a CTA — no dead-end galleries.
 - `/contact/` includes response-time expectations ("We reply within 24 hours") and a brief booking-process outline.
 - Real specificity wherever real facts exist (years shooting, service area, actual pricing) — flag placeholders clearly rather than inventing facts.
@@ -129,16 +129,20 @@ Rebuilt section by section from Spencer's picks in switchable mockups. New order
 - **`MeetMadyson.astro`:** "Meet" and "Madyson" part around her portrait as the page scrolls. On computers it holds in place for about one extra screen. Reduced motion, no JavaScript and short windows get the finished layout. **Needs Mady's original portrait before launch:** the current file is faded with the old logo printed on it.
 - **`Categories.astro`:** four large names with starting prices and one photo at a time (pointer or keyboard focus; scroll on phones). Prices are repeated from `/services/`, so change both together. The Elopements photo is an engaged couple, standing in until there is a real one.
 - **`InquiryForm.astro`:** one form for the homepage (`open`) and `/contact/`, same Formspree endpoint.
-- **Testimonials are off the homepage** until real quotes exist. The "pending" boxes are still on About, Services and Contact.
+- **Testimonials are off the homepage** until real quotes exist. They came off the other pages too, see the next entry.
 - **Journal** is a list of titles and descriptions, with no placeholder images. The footer lost its small all-caps headings on every page.
 - **Speed (local Lighthouse mobile, 3 runs):** LCP 1.9 s each time, page weight 708 KiB.
 - Not yet tried on a real phone. No live form submission was sent from the homepage.
+
+### 2026-12-21: Testimonial placeholders removed
+
+The visible "Real client testimonial — pending" boxes are gone from About, Services and Contact, along with About's "In their words" section, because they hurt trust. `Testimonial.astro` is deleted since nothing used it. When real quotes arrive, build a new component around them; good spots are under the Weddings tier on `/services/`, beside the form on `/contact/`, and before the closing CTA on `/about/`.
 
 **Not yet confirmed/verified**:
 - Mobile LCP on the live site. Local Lighthouse is 1.9 s; production has not been measured.
 - Whether `LocalBusiness`/`Photographer` JSON-LD schema (`src/lib/schema.ts`) validates against real schema-testing tools, and whether `aggregateRating` is still correctly stubbed rather than fabricated.
 - Real photography — most portfolio/hero/tier slots are still explicitly-labeled placeholders. Full shot list with dimensions/content briefs lives in `IMAGE-SHOTLIST.md`.
-- Real testimonials — every `Testimonial` instance still renders an explicit "pending" placeholder; no real client quotes exist yet.
+- Real testimonials — no real client quotes exist yet, so no page shows any. Need them from Mady.
 - Pixieset client-portal username/toggle (see above) — needed before `/client-login/` can link anywhere real.
 - Mailchimp — deliberately deferred by Spencer; plan upgrade needed before the existing hidden `tags` field does anything.
 - Fast-follow, not yet started: Spencer wants subtle, premium Webflow-style micro-animations/interactions added in a future pass — explicitly flagged as a later polish task, not part of this launch.

@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CTAButton from '../../components/CTAButton.astro';
 import PageHero from '../../components/PageHero.astro';
 import PlaceholderImage from '../../components/PlaceholderImage.astro';
-import Testimonial from '../../components/Testimonial.astro';
 import madyson from '../../assets/photos/madyson-with-camera.png';
 ---
 
@@ -55,15 +54,6 @@ import madyson from '../../assets/photos/madyson-with-camera.png';
     </div>
   </section>
 
-  <section class="section proof">
-    <div class="wrap">
-      <p class="label proof__eyebrow">In their words</p>
-      <div class="proof__grid">
-        <Testimonial />
-      </div>
-    </div>
-  </section>
-
   <section class="section cta-mid">
     <div class="wrap cta-mid__inner">
       <h2>Let's tell your story.</h2>
@@ -98,11 +88,6 @@ import madyson from '../../assets/photos/madyson-with-camera.png';
 
   .philosophy__grid p {
     opacity: 0.85;
-  }
-
-  .proof__eyebrow {
-    color: var(--color-sage-deep);
-    margin-bottom: var(--space-sm);
   }
 
   .cta-mid__inner {
