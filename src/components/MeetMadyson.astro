@@ -1,16 +1,33 @@
 ---
-// Homepage: Madyson's name set large beside a short note.
+// Homepage: "Meet" and "Madyson" part around her portrait, which grows as the page scrolls.
 //
-// The approved design parts "Meet" and "Madyson" around her portrait as the page scrolls. It is
-// waiting on her original portrait, because the only file is faded with the old logo printed on
-// it. To bring it back: `git show 50ddb9e:src/components/MeetMadyson.astro`
+// The finished layout is the default. The scroll effect only switches on where motion is welcome
+// and scripts run: it sets --p from 0 (small photo, words close) to 1 (finished).
+//
+// The photo is a retouch that removes the old logo, with faint smudges near her hands. Swap in her
+// original portrait if it turns up.
+import { Picture } from 'astro:assets';
+import portrait from '../assets/photos/madyson-portrait.jpg';
 import CTAButton from './CTAButton.astro';
 ---
 
-<section class="section">
-  <div class="wrap meet">
-    <h2>Meet Madyson</h2>
-    <div>
+<section class="meet" data-meet>
+  <div class="meet__stage">
+    <h2 class="meet__title">
+      <span class="meet__word meet__word--first">Meet</span>
+      <span class="meet__word meet__word--last">Madyson</span>
+    </h2>
+    <div class="meet__frame">
+      <Picture
+        src={portrait}
+        alt="Madyson Call, photographer and owner of Fable and Frame Studio, seated with her camera against a weathered wood wall"
+        formats={['avif', 'webp']}
+        widths={[480, 750, 1000]}
+        sizes="(max-width: 800px) 125vw, 50vw"
+        loading="lazy"
+      />
+    </div>
+    <div class="meet__note">
       <p>
         I shoot real, unscripted love stories, and have since 2017. No stiff, posed formals.
       </p>
@@ -21,36 +38,163 @@ import CTAButton from './CTAButton.astro';
 
 <style>
   .meet {
-    display: grid;
-    grid-template-columns: 3fr 2fr;
-    gap: var(--space-lg);
-    align-items: end;
+    --p: 1;
+    --nav: 68px;
   }
 
-  h2 {
+  .meet__stage {
+    display: grid;
+    grid-template: 'meet frame .' 1fr 'meet frame name' auto 'meet frame note' 1fr / 1fr auto 1fr;
+    column-gap: 3vw;
+    padding: var(--space-lg) 0;
+    overflow: clip;
+  }
+
+  .meet__title {
+    display: contents;
+  }
+
+  .meet__word {
     font-size: clamp(3rem, 7.2vw, 7.5rem);
     font-weight: 400;
     line-height: 1;
   }
 
-  p {
-    max-width: 34ch;
+  .meet__word--first {
+    grid-area: meet;
+    align-self: center;
+    text-align: right;
+    transform: translateX(calc((1 - var(--p)) * 12vw));
+  }
+
+  .meet__word--last {
+    grid-area: name;
+    transform: translateX(calc((1 - var(--p)) * -12vw));
+  }
+
+  .meet__frame {
+    grid-area: frame;
+    height: min(78vh, 50vw);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    transform: scale(calc(0.34 + 0.66 * var(--p)));
+  }
+
+  .meet__frame :global(picture) {
+    height: 100%;
+  }
+
+  .meet__frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 36% 0;
+    transform: scale(calc(1.25 - 0.25 * var(--p)));
+    transform-origin: 32% 20%;
+  }
+
+  .meet__note {
+    grid-area: note;
+    padding: 28px var(--space-md) 0 4px;
+    opacity: calc((var(--p) - 0.65) * 3);
+  }
+
+  .meet__note:focus-within {
+    opacity: 1;
+  }
+
+  .meet__note p {
+    max-width: 30ch;
     margin-bottom: 28px;
   }
 
-  @media (max-width: 800px) {
+  /* Holds in place for about one extra screen while the photo grows. */
+  @media (min-width: 801px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     .meet {
-      grid-template-columns: 1fr;
-      gap: 28px;
+      height: 190vh;
     }
 
-    h2 {
+    .meet__stage {
+      position: sticky;
+      top: var(--nav);
+      height: calc(100vh - var(--nav));
+      padding: 0;
+      align-content: center;
+      grid-template-rows: 1fr auto 1fr;
+    }
+
+    .meet__frame {
+      align-self: center;
+    }
+  }
+
+  @media (max-width: 800px) {
+    .meet__stage {
+      padding: 56px var(--space-sm) 72px;
+      grid-template: 'meet' auto 'frame' auto 'name' auto 'note' auto / 1fr;
+      row-gap: 14px;
+    }
+
+    .meet__word {
       font-size: 19vw;
       line-height: 0.95;
+      text-align: left;
+      transform: none;
     }
 
-    p {
+    .meet__word--last {
+      text-align: right;
+    }
+
+    .meet__frame {
+      width: 100%;
+      height: auto;
+      transform: scale(calc(0.62 + 0.38 * var(--p)));
+    }
+
+    .meet__note {
+      padding: 10px 0 0;
+      opacity: 1;
+    }
+
+    .meet__note p {
       max-width: none;
     }
   }
 </style>
+
+<script>
+  const meet = document.querySelector<HTMLElement>('[data-meet]');
+  if (meet) {
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const phone = window.matchMedia('(max-width: 800px)');
+    const pinned = window.matchMedia('(min-width: 801px) and (min-height: 600px) and (scripting: enabled)');
+    let near = false;
+    let queued = false;
+
+    const draw = () => {
+      queued = false;
+      let t = 1;
+      if (motion.matches && (phone.matches || pinned.matches)) {
+        const top = meet.getBoundingClientRect().top;
+        const view = window.innerHeight;
+        t = phone.matches ? (view * 0.8 - top) / (view * 0.75) : (view * 0.25 - top) / view;
+        t = Math.max(0, Math.min(1, t));
+      }
+      meet.style.setProperty('--p', (t * t * (3 - 2 * t)).toFixed(4));
+    };
+    const queue = () => {
+      if (!near || queued) return;
+      queued = true;
+      requestAnimationFrame(draw);
+    };
+
+    new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      draw();
+    }, { rootMargin: '20%' }).observe(meet);
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', draw);
+    motion.addEventListener('change', draw);
+  }
+</script>
